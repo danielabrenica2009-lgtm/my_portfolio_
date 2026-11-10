@@ -125,25 +125,33 @@
 
     <footer>&copy; 2026 Daniel Abrenica | My Personal Portfolio</footer>
 
-    <!-- Insertion Sort Logic Script with Downward Extraction Animation -->
-   <script>
-        let originalArray = [14, 50, 26, 17, 18, 20, 15, 21, 0, 28];
+    <!-- Insertion Sort Logic Script with Smooth Bar Transitions -->
+    <script>
+        let originalArray = [20, 34, 25, 37, 19, 3, 23, 10, 24, 30];
         let historySteps = [];
         let currentStepIndex = 0;
         let isPlaying = false;
         let playInterval = null;
         let animSpeed = 400;
 
-        function changeSpeed(val) { 
-            animSpeed = parseInt(val); 
-            if(isPlaying) { stopPlay(); startPlay(); } 
+        // Keep bar elements so they can animate between steps.
+        let barElements = [];
+
+        function changeSpeed(val) {
+            animSpeed = parseInt(val);
+
+            if (isPlaying) {
+                stopPlay();
+                startPlay();
+            }
         }
 
         function initInsertionSort(arr) {
             historySteps = [];
+
             let workingArr = [...arr];
             let n = workingArr.length;
-            
+
             // Step 0: Initial state
             historySteps.push({
                 arr: [...workingArr],
@@ -158,6 +166,7 @@
             });
 
             for (let i = 1; i < n; i++) {
+
                 historySteps.push({
                     arr: [...workingArr],
                     sorted: Array.from({length: i}, (_, k) => k),
@@ -173,7 +182,7 @@
                 let key = workingArr[i];
                 let j = i - 1;
 
-                // Downward extraction step - we explicitly save extractedVal = key so it never changes dynamically
+                // Extract element X downward.
                 historySteps.push({
                     arr: [...workingArr],
                     sorted: Array.from({length: i}, (_, k) => k),
@@ -190,6 +199,7 @@
                 let currentExtraX = 0;
 
                 while (j >= 0) {
+
                     historySteps.push({
                         arr: [...workingArr],
                         sorted: Array.from({length: i}, (_, k) => k),
@@ -203,6 +213,7 @@
                     });
 
                     if (workingArr[j] > key) {
+
                         historySteps.push({
                             arr: [...workingArr],
                             sorted: Array.from({length: i}, (_, k) => k),
@@ -216,9 +227,11 @@
                         });
 
                         translateX[j] = (translateX[j] || 0) + 64;
-                        currentExtraX -= 64; 
+                        currentExtraX -= 64;
+
                         workingArr[j + 1] = workingArr[j];
                         j--;
+
                     } else {
                         break;
                     }
@@ -226,7 +239,7 @@
 
                 workingArr[j + 1] = key;
 
-                // Insertion step: inserting X back upward
+                // Insert X back into its correct position.
                 historySteps.push({
                     arr: [...workingArr],
                     sorted: Array.from({length: i + 1}, (_, k) => k),
@@ -253,131 +266,267 @@
             });
 
             currentStepIndex = 0;
+
+            // Rebuild bars only when a new array is loaded.
+            const container = document.getElementById('bars-container');
+
+            container.innerHTML = '';
+            barElements = [];
+
             renderStep();
         }
 
         function renderStep() {
-            if(historySteps.length === 0) return;
+            if (historySteps.length === 0) return;
+
             let state = historySteps[currentStepIndex];
 
-            document.getElementById('explanationText').textContent = state.explanation;
-            for(let c = 1; c <= 7; c++) {
+            document.getElementById('explanationText').textContent =
+                state.explanation;
+
+            for (let c = 1; c <= 7; c++) {
                 let lineEl = document.getElementById(`code${c}`);
-                if(lineEl) {
-                    lineEl.className = `code-line ${state.activeCode === c ? 'active' : ''}`;
+
+                if (lineEl) {
+                    lineEl.className =
+                        `code-line ${state.activeCode === c ? 'active' : ''}`;
                 }
             }
 
             const container = document.getElementById('bars-container');
-            container.innerHTML = '';
 
             let maxVal = Math.max(...state.arr, 1);
 
+            // Create the bars once.
+            // Keeping the same elements allows smooth CSS transitions.
+            if (barElements.length !== state.arr.length) {
+
+                container.innerHTML = '';
+
+                barElements = state.arr.map(() => {
+
+                    const bar = document.createElement('div');
+
+                    bar.className = 'sort-bar unsorted';
+
+                    container.appendChild(bar);
+
+                    return bar;
+                });
+            }
+
             state.arr.forEach((val, idx) => {
-                const bar = document.createElement('div');
+
+                const bar = barElements[idx];
+
                 bar.className = 'sort-bar unsorted';
-                
-                if(state.sorted && state.sorted.includes(idx)) bar.className = 'sort-bar sorted';
-                
+
+                if (state.sorted && state.sorted.includes(idx)) {
+                    bar.className = 'sort-bar sorted';
+                }
+
                 let displayVal = val;
                 let displayHeightVal = val;
 
-                if(state.extractedIdx === idx) {
+                if (state.extractedIdx === idx) {
+
                     bar.className = 'sort-bar extracted';
-                    if(state.extractedVal !== null) {
+
+                    if (state.extractedVal !== null) {
                         displayVal = state.extractedVal;
                         displayHeightVal = state.extractedVal;
                     }
                 }
 
-                if(state.comparing && state.comparing.includes(idx)) bar.className = 'sort-bar comparing';
-
-                let currentTranslateX = (state.translateX && state.translateX[idx]) ? state.translateX[idx] : 0;
-                
-                // INAYOS: 
-                // 1. Inangat sa itaas (red circle area) ang baseline ng mga bar (translateY -220px).
-                // 2. Inayos ang drop ng extracted bar (translateY 160px) para kitang-kita at HINDI MAPUTOL sa ibaba.
-                if(state.extractedIdx === idx) {
-                    let totalX = currentTranslateX + (state.extraTranslateX || 0);
-                    bar.style.transform = `translateX(${totalX}px) translateY(160px)`;
-                } else {
-                    bar.style.transform = `translateX(${currentTranslateX}px) translateY(-220px)`;
+                if (state.comparing && state.comparing.includes(idx)) {
+                    bar.className = 'sort-bar comparing';
                 }
 
-                let calculatedHeight = Math.max((displayHeightVal / maxVal) * 45, 12);
+                let currentTranslateX =
+                    (state.translateX && state.translateX[idx])
+                        ? state.translateX[idx]
+                        : 0;
+
+                // Move the extracted bar downward.
+                // Shift larger bars to the right.
+                if (state.extractedIdx === idx) {
+
+                    let totalX =
+                        currentTranslateX + (state.extraTranslateX || 0);
+
+                    bar.style.transform =
+                        `translateX(${totalX}px) translateY(160px)`;
+
+                } else {
+
+                    bar.style.transform =
+                        `translateX(${currentTranslateX}px) translateY(-220px)`;
+                }
+
+                let calculatedHeight = Math.max(
+                    (displayHeightVal / maxVal) * 45,
+                    12
+                );
+
                 bar.style.height = `${calculatedHeight}%`;
+
                 bar.textContent = displayVal;
-                container.appendChild(bar);
             });
 
-            document.getElementById('stepStatusText').textContent = `Step ${currentStepIndex} / ${historySteps.length - 1}`;
-            document.getElementById('sortStatusMsg').textContent = currentStepIndex === historySteps.length - 1 ? "Sorted!" : "Sorting in progress...";
+            document.getElementById('stepStatusText').textContent =
+                `Step ${currentStepIndex} / ${historySteps.length - 1}`;
+
+            document.getElementById('sortStatusMsg').textContent =
+                currentStepIndex === historySteps.length - 1
+                    ? "Sorted!"
+                    : "Sorting in progress...";
         }
 
-        function nextStep() { if(currentStepIndex < historySteps.length - 1) { currentStepIndex++; renderStep(); } else { stopPlay(); } }
-        function prevStep() { if(currentStepIndex > 0) { currentStepIndex--; renderStep(); } }
-        function togglePlay() { if(isPlaying) { stopPlay(); } else { startPlay(); } }
+        function nextStep() {
+            if (currentStepIndex < historySteps.length - 1) {
+                currentStepIndex++;
+                renderStep();
+            } else {
+                stopPlay();
+            }
+        }
+
+        function prevStep() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderStep();
+            }
+        }
+
+        function togglePlay() {
+            if (isPlaying) {
+                stopPlay();
+            } else {
+                startPlay();
+            }
+        }
 
         function startPlay() {
+            if (currentStepIndex >= historySteps.length - 1) {
+                return;
+            }
+
             isPlaying = true;
+
             document.getElementById('playBtn').textContent = "❚❚ Pause";
+
             playInterval = setInterval(() => {
-                if(currentStepIndex < historySteps.length - 1) { nextStep(); } else { stopPlay(); }
+
+                if (currentStepIndex < historySteps.length - 1) {
+                    nextStep();
+                } else {
+                    stopPlay();
+                }
+
             }, animSpeed);
         }
 
-        function stopPlay() { isPlaying = false; document.getElementById('playBtn').textContent = "▶ Play"; clearInterval(playInterval); }
-        function resetSorting() { stopPlay(); currentStepIndex = 0; renderStep(); }
+        function stopPlay() {
+            isPlaying = false;
+
+            document.getElementById('playBtn').textContent = "▶ Play";
+
+            clearInterval(playInterval);
+            playInterval = null;
+        }
+
+        function resetSorting() {
+            stopPlay();
+
+            currentStepIndex = 0;
+
+            renderStep();
+        }
 
         function setPreset(type) {
             stopPlay();
-            if(type === 'random') originalArray = [14, 50, 26, 17, 18, 20, 15, 21, 0, 28];
-            if(type === 'sorted') originalArray = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-            if(type === 'nearly') originalArray = [20, 10, 30, 40, 50, 60, 70, 80, 100, 90];
-            if(type === 'duplicates') originalArray = [30, 10, 30, 20, 10, 40, 20, 50, 30, 10];
+
+            if (type === 'random') {
+                originalArray = [20, 34, 25, 37, 19, 3, 23, 10, 24, 30];
+            }
+
+            if (type === 'sorted') {
+                originalArray = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+            }
+
+            if (type === 'nearly') {
+                originalArray = [20, 10, 30, 40, 50, 60, 70, 80, 100, 90];
+            }
+
+            if (type === 'duplicates') {
+                originalArray = [30, 10, 30, 20, 10, 40, 20, 50, 30, 10];
+            }
+
             initInsertionSort(originalArray);
         }
 
         function applyCustomArray() {
             stopPlay();
-            const inputVal = document.getElementById('customInput').value;
-            
-            if(!inputVal.trim()) {
+
+            const inputVal =
+                document.getElementById('customInput').value;
+
+            if (!inputVal.trim()) {
                 alert("Warning: Please enter some numbers before clicking Go.");
                 return;
             }
 
-            let cleanedStr = inputVal.replace(/[\s]+/g, ',').replace(/,,+/g, ',');
+            let cleanedStr = inputVal
+                .replace(/[\s]+/g, ',')
+                .replace(/,,+/g, ',');
+
             let rawItems = cleanedStr.split(',');
             let parsed = [];
 
             for (let item of rawItems) {
+
                 let trimmed = item.trim();
+
                 if (trimmed === "") continue;
-                
+
                 let num = parseFloat(trimmed);
+
                 if (isNaN(num)) {
                     alert(`Warning: Invalid input found: "${trimmed}". Please enter only numeric values.`);
                     return;
                 }
+
                 parsed.push(Math.round(num));
             }
 
-            if(parsed.length < 2) {
+            if (parsed.length < 2) {
                 alert("Warning: Please enter at least two numbers to visualize the sorting process.");
                 return;
             }
 
             originalArray = parsed;
+
             initInsertionSort(originalArray);
-            document.getElementById('sortStatusMsg').textContent = "Custom array loaded successfully!";
+
+            document.getElementById('sortStatusMsg').textContent =
+                "Custom array loaded successfully!";
         }
 
         initInsertionSort(originalArray);
 
-        function openImageModal() { document.getElementById('imageModal').style.display = 'flex'; }
-        function closeImageModalDirect() { document.getElementById('imageModal').style.display = 'none'; }
-        function closeImageModal(event) { if (event.target.id === 'imageModal') document.getElementById('imageModal').style.display = 'none'; }
+        function openImageModal() {
+            document.getElementById('imageModal').style.display = 'flex';
+        }
+
+        function closeImageModalDirect() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        function closeImageModal(event) {
+            if (event.target.id === 'imageModal') {
+                document.getElementById('imageModal').style.display = 'none';
+            }
+        }
     </script>
 </body>
 </html>

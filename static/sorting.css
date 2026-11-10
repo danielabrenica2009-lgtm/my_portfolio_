@@ -1,10 +1,11 @@
+
 /* ==========================================
    MASTER SORTING ALGORITHMS SPECIFIC STYLES
    ========================================== */
 
 /* Wide Container Modifier */
 .visualizer-container-wide {
-    max-width: 1150px;
+    max-width: 1300px;
 }
 
 /* Header Flex & Badge Layouts */
@@ -52,82 +53,104 @@
 }
 
 /* Main Visualizer Card */
-.visualizer-card { 
-    background: rgba(2, 38, 30, 0.8); 
-    border: 1px solid var(--border-glass); 
-    border-radius: 16px; 
-    padding: 2.5rem; 
-    box-shadow: 0 20px 40px rgba(0,0,0,0.5); 
-    margin-top: 1.5rem; 
+.visualizer-card {
+    background: rgba(2, 38, 30, 0.8);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    margin-top: 1.5rem;
 }
 
-/* Bars Container - Aligned to bottom baseline so all bars share the exact same floor */
-.bars-container { 
-    display: flex; 
-    align-items: flex-end; /* Lahat ng bar ay lapat at pantay ang ilalim sa iisang linya */
-    justify-content: center; 
-    height: 750px; 
-    margin: 1.5rem 0; 
-    padding: 30px 20px; 
-    background: rgba(1, 22, 17, 0.6); 
-    border-radius: 12px; 
-    border: 1px solid var(--border-glass); 
-    position: relative; 
-    overflow: hidden; 
+/* Base Bars Container */
+.bars-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 750px;
+    margin: 1.5rem 0;
+    padding: 30px 20px;
+    background: rgba(1, 22, 17, 0.6);
+    border-radius: 12px;
+    border: 1px solid var(--border-glass);
+    position: relative;
+    overflow: hidden;
 }
 
-
-/* Individual Bar Styles - Numbers at the bottom inside the bar, growing upwards */
-.sort-bar { 
-    width: 52px; 
-    margin: 0 6px; 
-    background: #7dd3fc; 
-    border-radius: 8px 8px 8px 8px; 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: flex-end; /* Pinapanatili ang numero sa loob malapit sa ilalim */
-    align-items: center; 
-    padding-bottom: 10px;      
-    font-size: 0.85rem; 
-    font-weight: bold; 
-    color: #0f172a; 
-    transition: transform 0.35s ease-in-out, background-color 0.35s ease, opacity 0.35s ease; 
-    position: relative; 
+/* Individual Bar Styles */
+.sort-bar {
+    width: 52px;
+    margin: 0 6px;
+    background: #7dd3fc;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 10px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #0f172a;
+    transition:
+        transform 0.35s ease-in-out,
+        background-color 0.35s ease,
+        opacity 0.35s ease;
+    position: relative;
 }
-
 
 /* ==========================================
    1. BUBBLE SORT STYLES & STATES
    ========================================== */
-.sort-bar.unsorted { background: #7dd3fc; color: #0f172a; }
-.sort-bar.comparing { background: #f59e0b !important; color: #ffffff !important; } 
-.sort-bar.sorted { background: #10b981 !important; color: #ffffff !important; }    
-.sort-bar.swapping { background: #ef4444 !important; color: #ffffff !important; z-index: 10; } 
 
+.sort-bar.unsorted {
+    background: #7dd3fc;
+    color: #0f172a;
+}
+
+.sort-bar.comparing {
+    background: #f59e0b !important;
+    color: #ffffff !important;
+}
+
+.sort-bar.sorted {
+    background: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.sort-bar.swapping {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    z-index: 10;
+}
 
 /* ==========================================
    2. SELECTION SORT STYLES & STATES
    ========================================== */
-.sort-bar.min-val { background: #a855f7 !important; color: #ffffff !important; } 
 
+.sort-bar.min-val {
+    background: #a855f7 !important;
+    color: #ffffff !important;
+}
 
 /* ==========================================
    3. INSERTION SORT STYLES & STATES
    ========================================== */
-.sort-bar.extracted { 
-    background: #e11d48 !important; 
+
+.sort-bar.extracted {
+    background: #e11d48 !important;
     color: #ffffff !important;
-    z-index: 20; 
-} 
+    z-index: 20;
+}
 
-.legend-extracted { background: #e11d48; }
+.legend-extracted {
+    background: #e11d48;
+}
 
-/* Custom layout specifically for Insertion Sort mode */
 .bars-container.insertion-mode {
     height: 750px !important;
     align-items: flex-end !important;
     justify-content: center !important;
-    padding-bottom: 220px !important; /* Binigyan ng sapat na kwarto sa ibaba para hindi maputol ang extracted bar */
+    padding-bottom: 220px !important;
 }
 
 .bars-container.insertion-mode .sort-bar {
@@ -140,15 +163,17 @@
 /* ==========================================
    4. MERGE SORT STYLES & STATES
    ========================================== */
-.sort-bar.merging { 
-    background: #0284c7 !important; 
+
+.sort-bar.merging {
+    background: #0284c7 !important;
     color: #ffffff !important;
-    z-index: 15; 
-} 
+    z-index: 15;
+}
 
-.legend-merging { background: #0284c7; }
+.legend-merging {
+    background: #0284c7;
+}
 
-/* Custom layout specifically for Merge Sort mode */
 .bars-container.merge-mode {
     height: 750px !important;
     align-items: flex-end !important;
@@ -165,56 +190,63 @@
     bottom: 0px !important;
 }
 
-
 /* ==========================================
    5. QUICK SORT STYLES & STATES
    ========================================== */
-.sort-bar.pivot { background: #eab308 !important; color: #ffffff !important; }         
-.sort-bar.partitioning { background: #f43f5e !important; color: #ffffff !important; } 
 
+.sort-bar.pivot {
+    background: #eab308 !important;
+    color: #ffffff !important;
+}
+
+.sort-bar.partitioning {
+    background: #f43f5e !important;
+    color: #ffffff !important;
+}
 
 /* ==========================================
    6. CONTROLS, INPUTS, & PRESETS
    ========================================== */
-.preset-row { 
-    display: flex; 
-    gap: 8px; 
-    flex-wrap: wrap; 
-    margin-bottom: 1rem; 
+
+.preset-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
 }
 
-.preset-btn { 
-    background: rgba(16, 185, 129, 0.2); 
-    border: 1px solid var(--border-glass); 
-    color: #fff; 
-    padding: 6px 12px; 
-    border-radius: 6px; 
-    cursor: pointer; 
-    font-size: 0.85rem; 
-    font-weight: 500; 
+.preset-btn {
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid var(--border-glass);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
     transition: background 0.2s ease;
 }
 
-.preset-btn:hover { 
-    background: rgba(16, 185, 129, 0.4); 
+.preset-btn:hover {
+    background: rgba(16, 185, 129, 0.4);
 }
 
-.custom-row { 
-    display: flex; 
-    gap: 10px; 
-    margin-bottom: 1.5rem; 
-    align-items: center; 
+.custom-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    align-items: center;
 }
 
-.custom-input { 
-    flex: 1; 
-    background: rgba(1, 22, 17, 0.8); 
-    border: 1px solid var(--border-glass); 
-    padding: 8px 12px; 
-    border-radius: 8px; 
-    color: #fff; 
-    font-size: 0.9rem; 
-    outline: none; 
+.custom-input {
+    flex: 1;
+    background: rgba(1, 22, 17, 0.8);
+    border: 1px solid var(--border-glass);
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.9rem;
+    outline: none;
 }
 
 .custom-input:focus {
@@ -222,21 +254,21 @@
 }
 
 .btn-go {
-    background: var(--primary-green); 
+    background: var(--primary-green);
     padding: 8px 16px;
 }
 
-.controls-row { 
-    display: flex; 
-    gap: 10px; 
-    flex-wrap: wrap; 
-    align-items: center; 
-    justify-content: center; 
-    margin-top: 1.5rem; 
+.controls-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.5rem;
 }
 
 .btn-control-sec {
-    background: rgba(255, 255, 255, 0.1); 
+    background: rgba(255, 255, 255, 0.1);
     color: #ffffff;
 }
 
@@ -245,132 +277,339 @@
 }
 
 .btn-control-reset {
-    background: rgba(239, 68, 68, 0.2); 
-    color: #fca5a5; 
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
     border: 1px solid rgba(239, 68, 68, 0.4);
 }
-
 
 /* ==========================================
    7. VISUALGO PANEL, CODE BOXES & FOOTER
    ========================================== */
-.visualgo-panel { 
-    display: grid; 
-    grid-template-columns: 1fr 1.2fr; 
-    gap: 1rem; 
-    margin-top: 1.5rem; 
+
+.visualgo-panel {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
 
-@media(max-width: 768px) { 
-    .visualgo-panel { 
-        grid-template-columns: 1fr; 
-    } 
+@media(max-width: 768px) {
+    .visualgo-panel {
+        grid-template-columns: 1fr;
+    }
 }
 
-.explanation-box { 
-    background: rgba(1, 22, 17, 0.85); 
-    border: 1px solid var(--border-glass); 
-    border-radius: 12px; 
-    padding: 1.25rem; 
-    font-size: 0.9rem; 
-    color: #34d399; 
-    min-height: 140px; 
-    display: flex; 
-    align-items: center; 
+.explanation-box {
+    background: rgba(1, 22, 17, 0.85);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 1.25rem;
+    font-size: 0.9rem;
+    color: #34d399;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
 }
 
-.code-box { 
-    background: rgba(2, 26, 20, 0.95); 
-    border: 1px solid var(--border-glass); 
-    border-radius: 12px; 
-    padding: 1.25rem; 
-    font-family: monospace; 
-    font-size: 0.8rem; 
-    color: #a7f3d0; 
-    line-height: 1.5; 
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); 
+.code-box {
+    background: rgba(2, 26, 20, 0.95);
+    border: 1px solid var(--border-glass);
+    border-radius: 12px;
+    padding: 1.25rem;
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #a7f3d0;
+    line-height: 1.5;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
 }
 
-.code-line { 
-    padding: 3px 6px; 
-    border-radius: 4px; 
-    white-space: pre; 
+.code-line {
+    padding: 3px 6px;
+    border-radius: 4px;
+    white-space: pre;
 }
 
-.code-line.active { 
-    background: #059669; 
-    color: #ffffff; 
-    font-weight: bold; 
+.code-line.active {
+    background: #059669;
+    color: #ffffff;
+    font-weight: bold;
 }
 
-/* Footer Section Inside Visualizer (Speed & Legend) */
 .sort-footer-flex {
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    margin-top: 1.5rem; 
-    flex-wrap: wrap; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
 .speed-control-group {
-    display: flex; 
-    align-items: center; 
+    display: flex;
+    align-items: center;
     gap: 6px;
 }
 
 .speed-label {
-    font-size: 0.8rem; 
-    color: var(--text-muted); 
+    font-size: 0.8rem;
+    color: var(--text-muted);
     font-weight: 600;
 }
 
 .speed-select {
-    background: rgba(2, 44, 34, 0.8); 
-    color: #ffffff; 
-    border: 1px solid var(--border-glass); 
-    padding: 6px 10px; 
-    border-radius: 6px; 
-    outline: none; 
-    cursor: pointer; 
+    background: rgba(2, 44, 34, 0.8);
+    color: #ffffff;
+    border: 1px solid var(--border-glass);
+    padding: 6px 10px;
+    border-radius: 6px;
+    outline: none;
+    cursor: pointer;
     font-size: 0.85rem;
 }
 
-.legend-row { 
-    display: flex; 
-    justify-content: center; 
-    gap: 15px; 
-    font-size: 0.75rem; 
-    color: var(--text-muted); 
-    flex-wrap: wrap; 
+.legend-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
 }
 
-.legend-item { 
-    display: flex; 
-    align-items: center; 
-    gap: 5px; 
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
 }
 
-.legend-box { 
-    width: 12px; 
-    height: 12px; 
-    border-radius: 3px; 
+.legend-box {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
 }
 
-.legend-comparing { background: #f59e0b; }
-.legend-swapping { background: #ef4444; }
-.legend-sorted { background: #10b981; }
-.legend-unsorted { background: #7dd3fc; }
+.legend-comparing {
+    background: #f59e0b;
+}
 
-/* Profile Modal Typography Styles */
+.legend-swapping {
+    background: #ef4444;
+}
+
+.legend-sorted {
+    background: #10b981;
+}
+
+.legend-unsorted {
+    background: #7dd3fc;
+}
+
 .modal-profile-name {
-    margin-top: 1rem; 
-    margin-bottom: 0.2rem; 
+    margin-top: 1rem;
+    margin-bottom: 0.2rem;
     color: #ffffff;
 }
 
 .modal-profile-title {
-    margin: 0; 
-    font-size: 0.85rem; 
+    margin: 0;
+    font-size: 0.85rem;
     color: var(--text-muted);
+}
+
+/* ==========================================
+   QUICK SORT — EXISTING STYLES
+   ========================================== */
+
+.bars-container.quick-mode {
+    height: 750px !important;
+    min-height: 750px !important;
+    max-height: 750px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    position: relative !important;
+    display: block !important;
+}
+
+.bars-container.quick-mode .sort-bar {
+    position: absolute !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    padding: 0 3px 8px !important;
+    transition:
+        left 0.55s cubic-bezier(.22,.8,.25,1),
+        top 0.55s cubic-bezier(.22,.8,.25,1),
+        background-color 0.25s ease !important;
+}
+
+.bars-container.quick-mode .sort-bar.pivot {
+    background: #eab308 !important;
+    color: #ffffff !important;
+}
+
+.bars-container.quick-mode .sort-bar.comparing {
+    background: #a855f7 !important;
+    color: #ffffff !important;
+}
+
+.bars-container.quick-mode .sort-bar.partitioning {
+    background: #f43f5e !important;
+    color: #ffffff !important;
+}
+
+.bars-container.quick-mode .sort-bar.sorted {
+    background: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.bars-container.quick-mode .sort-bar:not(.pivot):not(.comparing):not(.partitioning):not(.sorted) {
+    background: #7dd3fc;
+    color: #0f172a;
+}
+
+@media (max-width: 768px) {
+    .visualizer-card {
+        padding: 1.1rem;
+    }
+
+    .bars-container.quick-mode {
+        height: 750px !important;
+        min-height: 750px !important;
+    }
+}
+
+/* ==========================================
+   INSERTION SORT — EXISTING STYLES
+   ========================================== */
+
+.bars-container.insertion-mode .sort-bar {
+    transition:
+        transform 0.55s cubic-bezier(0.22, 0.8, 0.25, 1),
+        height 0.4s ease,
+        background-color 0.3s ease !important;
+    will-change: transform;
+}
+
+.bars-container.insertion-mode .sort-bar.extracted {
+    z-index: 20 !important;
+    background: #e11d48 !important;
+    color: #ffffff !important;
+}
+
+.bars-container.insertion-mode .sort-bar.comparing {
+    z-index: 15 !important;
+    background: #f59e0b !important;
+    color: #ffffff !important;
+}
+
+.bars-container.insertion-mode .sort-bar.sorted {
+    background: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.bars-container.insertion-mode .sort-bar.unsorted {
+    background: #7dd3fc;
+    color: #0f172a;
+}
+
+/* ==========================================
+   SELECTION SORT — SMOOTH BAR MOVEMENT
+   ========================================== */
+
+.bars-container.selection-mode {
+    position: relative;
+    overflow: hidden;
+}
+
+.bars-container.selection-mode .sort-bar {
+    flex-shrink: 0;
+    position: relative;
+    transition:
+        transform 0.6s cubic-bezier(0.22, 0.8, 0.25, 1),
+        height 0.35s ease,
+        background-color 0.25s ease !important;
+    will-change: transform;
+}
+
+.bars-container.selection-mode .sort-bar.min-val {
+    background: #a855f7 !important;
+    color: #ffffff !important;
+    z-index: 5;
+}
+
+.bars-container.selection-mode .sort-bar.comparing {
+    background: #f59e0b !important;
+    color: #ffffff !important;
+    z-index: 6;
+}
+
+.bars-container.selection-mode .sort-bar.swapping {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    z-index: 10;
+}
+
+.bars-container.selection-mode .sort-bar.sorted {
+    background: #10b981 !important;
+    color: #ffffff !important;
+}
+
+.bars-container.selection-mode .sort-bar.unsorted {
+    background: #7dd3fc;
+    color: #0f172a;
+}
+
+/* ==========================================
+   BUBBLE SORT — SMOOTH BAR MOVEMENT
+   ONLY affects Bubble Sort visualizer
+   ========================================== */
+
+.bars-container.bubble-mode {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.bars-container.bubble-mode .sort-bar {
+    flex-shrink: 0 !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+
+    transition:
+        transform 0.45s cubic-bezier(0.22, 0.8, 0.25, 1),
+        height 0.35s ease,
+        background-color 0.25s ease !important;
+
+    will-change: transform;
+}
+
+/* Comparing — Orange */
+.bars-container.bubble-mode .sort-bar.comparing {
+    background: #f59e0b !important;
+    color: #ffffff !important;
+    z-index: 5 !important;
+}
+
+/* Swapping — Red */
+.bars-container.bubble-mode .sort-bar.swapping {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    z-index: 10 !important;
+}
+
+/* Sorted — Green */
+.bars-container.bubble-mode .sort-bar.sorted {
+    background: #10b981 !important;
+    color: #ffffff !important;
+    z-index: 2 !important;
+}
+
+/* Unsorted — Blue */
+.bars-container.bubble-mode .sort-bar.unsorted {
+    background: #7dd3fc !important;
+    color: #0f172a !important;
+    z-index: 1 !important;
 }
