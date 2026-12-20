@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hash Table Search Visualizer - My Portfolio</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='search_hash.css') }}">
+</head>
+<body class="search-page">
+    <!-- Sticky Navigation Bar -->
+    <nav class="search-nav">
+        <div class="nav-brand">
+            <img src="{{ url_for('static', filename='images/profile.jpg') }}"
+                 alt="Profile"
+                 class="nav-profile-img"
+                 onclick="openImageModal()">
+            <a href="{{ url_for('main.index') }}" class="brand-link">
+                <span class="logo">MyPortfolio</span>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('main.index') }}">Home</a></li>
+            <li><a href="{{ url_for('main.profile') }}">Profile</a></li>
+            <li><a href="{{ url_for('main.works') }}" class="active">Works</a></li>
+            <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Visualizer Container -->
+    <main class="search-container">
+        <div class="search-header">
+            <div>
+                <span class="search-badge">SEARCH ALGORITHM 05 / O(1) AVG</span>
+                <h1 class="search-title">Hash Table Search Visualization</h1>
+                <p class="search-subtitle">Maps keys to buckets via <code>target % table_size</code> using separate chaining, then scans only the target slot.</p>
+            </div>
+            <a href="{{ url_for('main.works') }}" class="custom-back-btn">&#8592; Back</a>
+        </div>
+
+        <!-- Quick Switcher Across All Five Search Algorithms -->
+        <div class="algo-switcher">
+            <a href="{{ url_for('search_algo.linear_view') }}" class="algo-tab">Linear</a>
+            <a href="{{ url_for('search_algo.binary_view') }}" class="algo-tab">Binary</a>
+            <a href="{{ url_for('search_algo.jump_view') }}" class="algo-tab">Jump</a>
+            <a href="{{ url_for('search_algo.exponential_view') }}" class="algo-tab">Exponential</a>
+            <a href="{{ url_for('search_algo.hash_view') }}" class="algo-tab active">Hash Table</a>
+        </div>
+
+        <!-- Input Controls -->
+        <section class="control-panel">
+            <div class="control-grid">
+                <div class="field-group">
+                    <label for="arrayInput">Keys (comma-separated integers)</label>
+                    <input type="text" id="arrayInput" value="{{ default_array | join(', ') }}" placeholder="e.g. 4, 11, 17, 23, 31">
+                </div>
+                <div class="field-group">
+                    <label for="targetInput">Target Value</label>
+                    <input type="number" id="targetInput" value="23" placeholder="e.g. 23">
+                </div>
+                <div class="field-group">
+                    <label for="tableSizeInput">Table Size (min 5)</label>
+                    <input type="number" id="tableSizeInput" min="5" max="31" value="11">
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button type="button" id="runBtn" class="btn btn-primary">Hash &amp; Search</button>
+                <button type="button" id="stepBtn" class="btn btn-secondary">Step Chain</button>
+                <button type="button" id="resetBtn" class="btn btn-ghost">Reset</button>
+            </div>
+        </section>
+
+        <!-- Summary Metrics -->
+        <section class="metrics-bar">
+            <div class="metric-card">
+                <span class="metric-label">Status</span>
+                <span class="metric-value" id="statusText">Idle</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Target Slot</span>
+                <span class="metric-value" id="slotText">-</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Chain Probes</span>
+                <span class="metric-value" id="probesText">0</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Complexity</span>
+                <span class="metric-value">O(1) / O(n)</span>
+            </div>
+        </section>
+
+        <!-- Hash Buckets Visual Grid -->
+        <section class="visualizer-card">
+            <div class="visualizer-top">
+                <h2>Hash Table Buckets (Separate Chaining)</h2>
+                <span class="step-note" id="stepNote">Ready to compute target bucket.</span>
+            </div>
+            <div class="buckets-grid" id="bucketsGrid"></div>
+        </section>
+
+        <!-- Step-by-Step Log -->
+        <section class="log-card">
+            <h2>Execution Trace</h2>
+            <ul class="trace-list" id="traceList"></ul>
+        </section>
+    </main>
+
+    <!-- Profile Image Popup Modal -->
+    <div id="imageModal" class="image-modal" onclick="closeImageModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeImageModalDirect()">&times;</span>
+            <img src="{{ url_for('static', filename='images/profile.jpg') }}" alt="Profile Photo">
+            <h3>Daniel Abrenica</h3>
+            <p>Student / Aspiring Developer</p>
+        </div>
+    </div>
+
+    <!-- Footer Matching Portfolio Style -->
+    <footer class="search-footer">&copy; 2026 Daniel Abrenica | My Personal Portfolio</footer>
+
+    <script>
+        (function () {
+            const arrayInput = document.getElementById("arrayInput");
+            const targetInput = document.getElementById("targetInput");
+            const tableSizeInput = document.getElementById("tableSizeInput");
+            const runBtn = document.getElementById("runBtn");
+            const stepBtn = document.getElementById("stepBtn");
+            const resetBtn = document.getElementById("resetBtn");
+
+            const statusText = document.getElementById("statusText");
+            const slotText = document.getElementById("slotText");
+            const probesText = document.getElementById("probesText");
+            const stepNote = document.getElementById("stepNote");
+            const bucketsGrid = document.getElementById("bucketsGrid");
+            const traceList = document.getElementById("traceList");
+
+            let buckets = [];
+            let targetSlot = -1;
+            let steps = [];
+            let stepIndex = 0;
+            let timerId = null;
+            let finalResult = null;
+
+            function stopTimer() {
+                if (timerId !== null) {
+                    clearInterval(timerId);
+                    timerId = null;
+                }
+            }
+
+            function renderBuckets(activeBucketIdx = -1, matchedSlot = -1) {
+                bucketsGrid.innerHTML = "";
+                buckets.forEach((chain, slotIdx) => {
+                    const card = document.createElement("div");
+                    card.className = "bucket-card";
+
+                    if (slotIdx === matchedSlot) {
+                        card.classList.add("bucket-matched");
+                    } else if (slotIdx === targetSlot) {
+                        card.classList.add("bucket-target");
+                    }
+
+                    const nodesHtml = chain.length
+                        ? chain.map((val, pos) => {
+                            const isActive = slotIdx === targetSlot && pos === activeBucketIdx;
+                            const isMatch = slotIdx === matchedSlot && pos === activeBucketIdx;
+                            const cls = isMatch
+                                ? "chain-node node-matched"
+                                : isActive
+                                    ? "chain-node node-active"
+                                    : "chain-node";
+                            return `<span class="${cls}">${val}</span>`;
+                        }).join('<span class="chain-arrow">&rarr;</span>')
+                        : '<span class="chain-empty">EMPTY</span>';
+
+                    card.innerHTML = `
+                        <div class="bucket-header">Slot [${slotIdx}]</div>
+                        <div class="bucket-chain">${nodesHtml}</div>
+                    `;
+                    bucketsGrid.appendChild(card);
+                });
+            }
+
+            function renderTraceUpTo(limit) {
+                traceList.innerHTML = "";
+                for (let i = 0; i < limit && i < steps.length; i++) {
+                    const s = steps[i];
+                    const li = document.createElement("li");
+                    li.className = s.matched ? "trace-match" : "trace-item";
+                    li.textContent = `Probe ${i + 1}: ${s.note}`;
+                    traceList.appendChild(li);
+                }
+            }
+
+            function applyStep(idx) {
+                const s = steps[idx];
+                if (!s) return;
+
+                const matchedSlot = s.matched ? s.slot : -1;
+                renderBuckets(s.bucket_index, matchedSlot);
+                renderTraceUpTo(idx + 1);
+
+                probesText.textContent = String(idx + 1);
+                stepNote.textContent = s.note;
+
+                if (s.matched) {
+                    statusText.textContent = "Found";
+                    stopTimer();
+                } else {
+                    statusText.textContent = "Probing Chain";
+                }
+            }
+
+            async function fetchTrace() {
+                const rawArray = arrayInput.value.trim();
+                const targetVal = Number(targetInput.value);
+                const tableSize = Math.max(5, Number(tableSizeInput.value) || 11);
+
+                if (!rawArray || Number.isNaN(targetVal)) {
+                    statusText.textContent = "Invalid Input";
+                    return null;
+                }
+
+                const response = await fetch("{{ url_for('search_algo.run_search_api', algo='hash') }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        array: rawArray,
+                        target: targetVal,
+                        table_size: tableSize
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    statusText.textContent = "Error";
+                    stepNote.textContent = data.error || "Failed to execute Hash Table Search.";
+                    return null;
+                }
+
+                buckets = data.buckets || [];
+                targetSlot = data.target_slot ?? -1;
+                steps = data.steps || [];
+                finalResult = data;
+                stepIndex = 0;
+
+                slotText.textContent = String(targetSlot);
+                probesText.textContent = "0";
+                renderBuckets(-1, -1);
+                return data;
+            }
+
+            async function startAutoRun() {
+                stopTimer();
+                const data = await fetchTrace();
+                if (!data) return;
+
+                if (steps.length === 0) {
+                    statusText.textContent = "Not Found";
+                    stepNote.textContent = `Slot [${targetSlot}] is empty; target not found.`;
+                    return;
+                }
+
+                applyStep(stepIndex);
+                stepIndex += 1;
+
+                timerId = setInterval(() => {
+                    if (stepIndex >= steps.length) {
+                        stopTimer();
+                        statusText.textContent = finalResult.found ? "Found" : "Not Found";
+                        return;
+                    }
+                    applyStep(stepIndex);
+                    stepIndex += 1;
+                }, 450);
+            }
+
+            async function stepOnce() {
+                stopTimer();
+                if (steps.length === 0 && !finalResult) {
+                    const data = await fetchTrace();
+                    if (!data) return;
+                    if (steps.length === 0) {
+                        statusText.textContent = "Not Found";
+                        stepNote.textContent = `Slot [${targetSlot}] is empty; target not found.`;
+                        return;
+                    }
+                } else if (stepIndex >= steps.length) {
+                    const data = await fetchTrace();
+                    if (!data) return;
+                }
+
+                if (stepIndex < steps.length) {
+                    applyStep(stepIndex);
+                    stepIndex += 1;
+                    if (stepIndex === steps.length && finalResult && !finalResult.found) {
+                        statusText.textContent = "Not Found";
+                    }
+                }
+            }
+
+            function resetVisualizer() {
+                stopTimer();
+                buckets = [];
+                targetSlot = -1;
+                steps = [];
+                stepIndex = 0;
+                finalResult = null;
+                statusText.textContent = "Idle";
+                slotText.textContent = "-";
+                probesText.textContent = "0";
+                stepNote.textContent = "Ready to compute target bucket.";
+                traceList.innerHTML = "";
+                bucketsGrid.innerHTML = "";
+            }
+
+            runBtn.addEventListener("click", startAutoRun);
+            stepBtn.addEventListener("click", stepOnce);
+            resetBtn.addEventListener("click", resetVisualizer);
+        })();
+
+        function openImageModal() { document.getElementById("imageModal").style.display = "flex"; }
+        function closeImageModalDirect() { document.getElementById("imageModal").style.display = "none"; }
+        function closeImageModal(event) {
+            if (event.target.id === "imageModal") document.getElementById("imageModal").style.display = "none";
+        }
+    </script>
+</body>
+</html>

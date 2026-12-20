@@ -69,6 +69,7 @@ body.graph-page {
     color: var(--text-muted);
     text-decoration: none;
     font-weight: 500;
+    transition: color 0.2s ease;
 }
 
 .nav-links a.active,
@@ -187,6 +188,14 @@ select {
     border: 1px solid var(--border-glass);
     background: rgba(4, 21, 16, 0.8);
     color: var(--text-main);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--accent-mint);
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
 }
 
 .btn {
@@ -198,26 +207,62 @@ select {
     transition: all 0.2s ease;
 }
 
+.btn:active {
+    transform: translateY(0);
+}
+
+/* Primary buttons (Add, Connect) */
 .btn-primary {
     background: var(--primary-green);
     color: #022c22;
 }
 
+.btn-primary:hover {
+    background: var(--accent-mint);
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.65), 0 6px 20px rgba(16, 185, 129, 0.45);
+}
+
+/* Accent button (Run Traversal) */
 .btn-accent {
     background: #38bdf8;
     color: #082f49;
 }
 
+.btn-accent:hover {
+    background: #7dd3fc;
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.65), 0 6px 20px rgba(14, 165, 233, 0.45);
+}
+
+/* Secondary buttons (Load Class Sample, Load Dict Sample) */
 .btn-secondary {
     background: rgba(16, 185, 129, 0.18);
     color: var(--text-main);
     border: 1px solid var(--border-glass);
 }
 
+.btn-secondary:hover {
+    background: var(--primary-green);
+    color: #022c22;
+    border-color: var(--primary-green);
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.65), 0 6px 20px rgba(16, 185, 129, 0.45);
+}
+
+/* Danger button (Clear Graph) */
 .btn-danger {
     background: rgba(239, 68, 68, 0.22);
     color: #fecaca;
     border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.btn-danger:hover {
+    background: #ef4444;
+    color: #ffffff;
+    border-color: #f87171;
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(248, 113, 113, 0.65), 0 6px 20px rgba(239, 68, 68, 0.45);
 }
 
 .preset-bar {

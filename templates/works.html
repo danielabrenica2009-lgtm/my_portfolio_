@@ -4,15 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Programming Works & Tools - My Portfolio</title>
-    <!-- Professional Modern Font -->
+    <!-- Professional modern font -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
-    <!-- Global External CSS -->
+    <!-- Global external CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style_main.css') }}">
-    <!-- Area / Page Specific CSS -->
+    <!-- Area / page-specific CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='area.css') }}">
 </head>
 <body>
 
+    <!-- Top navigation bar -->
     <nav>
         <div class="nav-brand">
             <img src="{{ url_for('static', filename='images/profile.jpg') }}"
@@ -32,8 +33,9 @@
         </ul>
     </nav>
 
+    <!-- Main works container -->
     <div class="main-container">
-        <!-- Header flex for Title and Back button to Homepage -->
+        <!-- Header flex for title and back button to homepage -->
         <div class="works-header-flex">
             <h1 class="works-title">Programming Works & Tools</h1>
             <a href="{{ url_for('main.index') }}" class="custom-back-btn">
@@ -52,14 +54,20 @@
             <li><a href="{{ url_for('queue_dequeue.dequeue_view') }}">Deque Operations & Visualization</a></li>
             <!-- Link to sorting dashboard -->
             <li><a href="{{ url_for('sorting.sorting_dashboard') }}">Sorting Algorithms</a></li>
-            <!-- Link to Binary Tree traversals -->
+            <!-- Link to binary tree traversals -->
             <li><a href="{{ url_for('binary_tree.binary_tree_view') }}">Binary Tree Traversals</a></li>
-            <!-- Link to Graph operations and visualization -->
+            <!-- Link to graph operations and visualization -->
             <li><a href="{{ url_for('graph.graph_view') }}">Graph Operations & Visualization</a></li>
+            <!-- Links to search algorithm visualizers -->
+            <li><a href="{{ url_for('search_algo.linear_view') }}">Linear Search Visualization</a></li>
+            <li><a href="{{ url_for('search_algo.binary_view') }}">Binary Search Visualization</a></li>
+            <li><a href="{{ url_for('search_algo.jump_view') }}">Jump Search Visualization</a></li>
+            <li><a href="{{ url_for('search_algo.exponential_view') }}">Exponential Search Visualization</a></li>
+            <li><a href="{{ url_for('search_algo.hash_view') }}">Hash Table Search Visualization</a></li>
         </ul>
     </div>
 
-    <!-- PROFILE IMAGE POPUP MODAL -->
+    <!-- Profile image popup modal -->
     <div id="imageModal" class="image-modal" onclick="closeImageModal(event)">
         <div class="modal-content" onclick="event.stopPropagation()">
             <span class="modal-close" onclick="closeImageModalDirect()">&times;</span>
