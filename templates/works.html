@@ -15,8 +15,8 @@
 
     <nav>
         <div class="nav-brand">
-            <img src="{{ url_for('static', filename='images/profile.jpg') }}" 
-                 alt="Profile" 
+            <img src="{{ url_for('static', filename='images/profile.jpg') }}"
+                 alt="Profile"
                  class="nav-profile-img"
                  onclick="openImageModal()">
             <a href="{{ url_for('main.index') }}">
@@ -50,10 +50,12 @@
             <li><a href="{{ url_for('infix.infixtopostfix') }}">Infix to Postfix Converter (Stack)</a></li>
             <li><a href="{{ url_for('queue_dequeue.queue_view') }}">Queue Operations & Visualization</a></li>
             <li><a href="{{ url_for('queue_dequeue.dequeue_view') }}">Deque Operations & Visualization</a></li>
-            <!-- For link to sorting dashboard -->
+            <!-- Link to sorting dashboard -->
             <li><a href="{{ url_for('sorting.sorting_dashboard') }}">Sorting Algorithms</a></li>
-            <!-- Link para sa Binary Tree (Idinagdag pagkatapos ng Sorting) -->
+            <!-- Link to Binary Tree traversals -->
             <li><a href="{{ url_for('binary_tree.binary_tree_view') }}">Binary Tree Traversals</a></li>
+            <!-- Link to Graph operations and visualization -->
+            <li><a href="{{ url_for('graph.graph_view') }}">Graph Operations & Visualization</a></li>
         </ul>
     </div>
 
@@ -68,7 +70,7 @@
     </div>
 
     <footer>
-        &copy; 2026 Daniel Abrenica | My Personal Portfolio 
+        &copy; 2026 Daniel Abrenica | My Personal Portfolio
     </footer>
 
     <script>

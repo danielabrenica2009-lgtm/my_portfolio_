@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 from flask_mail import Mail
 
@@ -10,15 +11,19 @@ from blueprints.queue_dequeue import queue_dequeue_bp
 from blueprints.infix_to_postfix_route import infix_bp
 from blueprints.sorting import sorting_bp
 from blueprints.binary_tree import binary_tree_bp
+from blueprints.graph import graph_bp
 
 app = Flask(__name__)
 
+# Secret key for session persistence and flashed messages
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-before-production")
+
 # Mail Configuration
-app.config['MAIL_SERVER'] = 'smtp.gmail.com'
-app.config['MAIL_PORT'] = 587
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'danielabrenica2009@gmail.com'
-app.config['MAIL_PASSWORD'] = 'zdfcwbxyulnugzre'
+app.config["MAIL_SERVER"] = "smtp.gmail.com"
+app.config["MAIL_PORT"] = 587
+app.config["MAIL_USE_TLS"] = True
+app.config["MAIL_USERNAME"] = os.environ.get("MAIL_USERNAME", "danielabrenica2009@gmail.com")
+app.config["MAIL_PASSWORD"] = os.environ.get("MAIL_PASSWORD", "")
 
 mail = Mail(app)
 
@@ -31,6 +36,7 @@ app.register_blueprint(queue_dequeue_bp)
 app.register_blueprint(infix_bp)
 app.register_blueprint(sorting_bp)
 app.register_blueprint(binary_tree_bp)
+app.register_blueprint(graph_bp)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)

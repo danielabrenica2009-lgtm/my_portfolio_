@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Visualization - My Portfolio</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='graph.css') }}">
+</head>
+<body class="graph-page">
+    <!-- Navigation Bar -->
+    <nav class="graph-nav">
+        <div class="nav-brand">
+            <img src="{{ url_for('static', filename='images/profile.jpg') }}"
+                 alt="Profile"
+                 class="nav-profile-img"
+                 onclick="openImageModal()">
+            <a href="{{ url_for('main.index') }}" class="brand-link">
+                <span class="logo">MyPortfolio</span>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('main.index') }}">Home</a></li>
+            <li><a href="{{ url_for('main.profile') }}">Profile</a></li>
+            <li><a href="{{ url_for('main.works') }}" class="active">Works</a></li>
+            <li><a href="{{ url_for('main.contact') }}">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Graph Visualizer Container -->
+    <main class="main-container graph-container">
+        <div class="graph-header">
+            <div>
+                <span class="graph-badge">MODULE 09 / GRAPH ADT</span>
+                <h1 class="graph-title">Graph Operations &amp; Visualization</h1>
+                <p class="graph-subtitle">Vertex/Graph OOP classes, adjacency dictionary (<code>defaultdict</code>), and BFS/DFS traversal.</p>
+            </div>
+            <a href="{{ url_for('main.works') }}" class="custom-back-btn">&#8592; Back</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, msg in messages %}
+                        <div class="flash-msg flash-{{ category }}">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Graph Mutation and Traversal Controls -->
+        <section class="controls-grid">
+            <form method="POST" action="{{ url_for('graph.graph_view') }}" class="control-card">
+                <h3>Add Vertex</h3>
+                <div class="inline-form">
+                    <input type="text" name="vertex" placeholder="e.g. g or 6" required>
+                    <button type="submit" name="action" value="add_vertex" class="btn btn-primary">Add</button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ url_for('graph.graph_view') }}" class="control-card">
+                <h3>Add Directed Edge</h3>
+                <div class="edge-form">
+                    <input type="text" name="src" placeholder="From" required>
+                    <input type="text" name="dst" placeholder="To" required>
+                    <input type="number" name="weight" placeholder="Weight (0)">
+                    <button type="submit" name="action" value="add_edge" class="btn btn-primary">Connect</button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ url_for('graph.graph_view') }}" class="control-card">
+                <h3>Traversal (BFS / DFS)</h3>
+                <div class="edge-form">
+                    <input type="text" name="start_vertex" value="{{ start_node }}" placeholder="Start node (e.g. 0 or a)" required>
+                    <select name="traversal_type">
+                        <option value="BFS" {% if traversal_type == 'BFS' %}selected{% endif %}>BFS</option>
+                        <option value="DFS" {% if traversal_type == 'DFS' %}selected{% endif %}>DFS</option>
+                    </select>
+                    <button type="submit" name="action" value="traverse" class="btn btn-accent">Run</button>
+                </div>
+                {% if traversal_result %}
+                    <p class="traversal-output"><strong>{{ traversal_type }}:</strong> {{ traversal_result }}</p>
+                {% endif %}
+            </form>
+        </section>
+
+        <!-- Preset Graph Loaders -->
+        <form method="POST" action="{{ url_for('graph.graph_view') }}" class="preset-bar">
+            <button type="submit" name="action" value="load_class_sample" class="btn btn-secondary">Load Class Sample (0-5)</button>
+            <button type="submit" name="action" value="load_dict_sample" class="btn btn-secondary">Load Dict Sample (a-f)</button>
+            <button type="submit" name="action" value="clear" class="btn btn-danger">Clear Graph</button>
+        </form>
+
+        <!-- Canvas Visualization and Adjacency Data -->
+        <section class="graph-layout">
+            <div class="canvas-card">
+                <div class="card-top">
+                    <h2>Visual Graph Canvas</h2>
+                    <span class="meta-pill">Vertices: {{ vertices|length }} &bull; Edges: {{ edges|length }}</span>
+                </div>
+                <canvas id="graphCanvas" width="760" height="440"></canvas>
+            </div>
+
+            <div class="data-card">
+                <h2>Adjacency List (Dict)</h2>
+                {% if adj %}
+                    <ul class="adj-list">
+                        {% for node, nbrs in adj.items() %}
+                            <li>
+                                <span class="node-key">{{ node }}</span>
+                                <span class="node-arrow">&#8594;</span>
+                                <span class="node-nbrs">[{{ nbrs | join(', ') }}]</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="empty-text">Graph is currently empty.</p>
+                {% endif %}
+
+                <h3 class="sub-heading">Edges Tuple List</h3>
+                <div class="edges-chips">
+                    {% for e in edges %}
+                        <span class="edge-chip">({{ e.from }}, {{ e.to }}{% if e.weight != 0 %}, w={{ e.weight }}{% endif %})</span>
+                    {% else %}
+                        <span class="empty-text">No edges</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Profile Image Popup Modal -->
+    <div id="imageModal" class="image-modal" onclick="closeImageModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeImageModalDirect()">&times;</span>
+            <img src="{{ url_for('static', filename='images/profile.jpg') }}" alt="Profile Photo">
+            <h3>Daniel Abrenica</h3>
+            <p>Student / Aspiring Developer</p>
+        </div>
+    </div>
+
+    <footer class="graph-footer">&copy; 2026 Daniel Abrenica | My Personal Portfolio</footer>
+
+    <script id="graph-data" type="application/json">
+        {{ {"vertices": vertices, "edges": edges, "traversal": (traversal_result.split(" -> ") if traversal_result else [])} | tojson }}
+    </script>
+    <script>
+        (function () {
+            const data = JSON.parse(document.getElementById("graph-data").textContent);
+            const canvas = document.getElementById("graphCanvas");
+            const ctx = canvas.getContext("2d");
+
+            function drawGraph() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const verts = data.vertices || [];
+                if (verts.length === 0) {
+                    ctx.fillStyle = "#94a3b8";
+                    ctx.font = "16px Inter, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("Add vertices or load a sample to render the graph.", canvas.width / 2, canvas.height / 2);
+                    return;
+                }
+
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                const radius = Math.min(cx, cy) - 68;
+                const pos = {};
+
+                verts.forEach((v, idx) => {
+                    const angle = (2 * Math.PI * idx) / verts.length - Math.PI / 2;
+                    pos[v] = {
+                        x: cx + radius * Math.cos(angle),
+                        y: cy + radius * Math.sin(angle)
+                    };
+                });
+
+                const traversalSet = new Set(data.traversal || []);
+
+                (data.edges || []).forEach(e => {
+                    const a = pos[e.from];
+                    const b = pos[e.to];
+                    if (!a || !b) return;
+
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const r = 24;
+                    const startX = a.x + (dx / dist) * r;
+                    const startY = a.y + (dy / dist) * r;
+                    const endX = b.x - (dx / dist) * r;
+                    const endY = b.y - (dy / dist) * r;
+
+                    ctx.strokeStyle = "#34d399";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(startX, startY);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+
+                    const headLen = 10;
+                    const angle = Math.atan2(endY - startY, endX - startX);
+                    ctx.fillStyle = "#34d399";
+                    ctx.beginPath();
+                    ctx.moveTo(endX, endY);
+                    ctx.lineTo(endX - headLen * Math.cos(angle - Math.PI / 6), endY - headLen * Math.sin(angle - Math.PI / 6));
+                    ctx.lineTo(endX - headLen * Math.cos(angle + Math.PI / 6), endY - headLen * Math.sin(angle + Math.PI / 6));
+                    ctx.closePath();
+                    ctx.fill();
+
+                    if (e.weight !== 0) {
+                        const mx = (startX + endX) / 2;
+                        const my = (startY + endY) / 2 - 8;
+                        ctx.fillStyle = "#facc15";
+                        ctx.font = "bold 12px Inter, sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.fillText(String(e.weight), mx, my);
+                    }
+                });
+
+                verts.forEach(v => {
+                    const p = pos[v];
+                    const active = traversalSet.has(v);
+                    ctx.fillStyle = active ? "#10b981" : "#064e3b";
+                    ctx.strokeStyle = active ? "#ecfdf5" : "#6ee7b7";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 24, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = active ? "#022c22" : "#ffffff";
+                    ctx.font = "700 14px Inter, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(String(v), p.x, p.y);
+                });
+            }
+
+            drawGraph();
+        })();
+
+        function openImageModal() { document.getElementById("imageModal").style.display = "flex"; }
+        function closeImageModalDirect() { document.getElementById("imageModal").style.display = "none"; }
+        function closeImageModal(event) {
+            if (event.target.id === "imageModal") document.getElementById("imageModal").style.display = "none";
+        }
+    </script>
+</body>
+</html>
